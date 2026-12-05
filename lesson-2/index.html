@@ -133,6 +133,10 @@ textarea:focus-visible{outline-offset:-3px}
 .test-list{padding-left:1.4em;color:var(--muted);margin:4px 0 6px;display:grid;gap:3px}
 .test-list .passed{color:var(--mint)}
 .test-list .failed{color:#ffc5d8}
+.mission-hints details{padding:6px 10px;border:1px solid #3b4563;border-radius:8px;background:#1b2137}
+.mission-hints p{color:#d8def1;font-size:.94rem;line-height:1.6}
+.mission-hints pre{white-space:pre;overflow:auto;background:#11162a;padding:10px;border-radius:6px;font-size:.83rem;line-height:1.5}
+.mission-hints pre code{background:none;padding:0}
 #editor{white-space:pre;overflow:auto}
 @media(max-width:420px){.hero h1{font-size:2.6rem}.arena-actions{gap:5px}.arena-actions button{font-size:.78rem}}
 </style>
@@ -185,7 +189,13 @@ textarea:focus-visible{outline-offset:-3px}
     <p id="lesson-concept"></p>
     <section class="code-reading" aria-labelledby="reading-heading"><h4 id="reading-heading">コードを読もう</h4><dl id="lesson-reading"></dl></section>
     <div class="objective"><strong>試してみよう</strong><p id="lesson-task"></p></div>
-    <details id="hint"><summary>ヒントを開く</summary><p id="hint-text"></p><details id="answer"><summary>書き方の例を確認する</summary><pre id="answer-text"></pre></details></details>
+    <details id="hint" class="mission-hints">
+     <summary>ヒントを開く</summary>
+     <p id="hint-idea"></p>
+     <details id="hint-place"><summary>どこに書く？</summary><p id="hint-place-text"></p></details>
+     <details id="hint-check"><summary>動きをどう確かめる？</summary><p id="hint-check-text"></p></details>
+     <details id="answer"><summary>コード例を見る</summary><p id="answer-guide"></p><pre><code id="answer-text"></code></pre></details>
+    </details>
    </div>
    <div class="lesson-code">
     <div class="editor-top"><span class="window-dots" aria-hidden="true">● ● ●</span><label for="editor">jump.py</label></div>
@@ -379,8 +389,21 @@ const lessons = [
       ['return height, velocity, on_ground', '変えた値をゲームに返す。ゲームは返された高さを使ってロボットを描く。'],
     ],
     task: 'jump() では速度を jump_power にする。update() では高さに速度を足す。実行してジャンプすると、ロボットが上に動く。',
-    hint: '各関数の return より上に、変数の値を更新する行を1行ずつ書こう。行の最初は半角スペース4つ。',
-    answer: 'jump() の return の前\n    velocity = jump_power\n\nupdate() の return の前\n    height = height + velocity',
+    hints: {
+      idea: 'ジャンプを押した瞬間に変えるのは「速度」。画面を更新するたびに変えるのは「高さ」。高さが0で速度が14なら、次の高さはいくつになるかな？',
+      place: 'jump() の return の前で、velocity に jump_power を入れよう。update() の return の前では、今の height に velocity を足し、その結果を height に入れよう。追加する行は return と同じ半角スペース4つ。return の行は残しておこう。',
+      check: '「実行してテスト」のあと、「自分のコードで動かす」を押してジャンプしよう。初期設定なら高さは 0 → 14 → 28 と増える。速度が14になっても高さが変わらないなら、update() で height を更新しているか確認しよう。この段階では上に飛び続けてOK。',
+    },
+    answer: {
+      guide: '先頭の jump_power と gravity の設定を残したまま、2つの関数をこの形にする。',
+      code: `def jump(height, velocity, on_ground):
+    velocity = jump_power
+    return height, velocity, on_ground
+
+def update(height, velocity, on_ground):
+    height = height + velocity
+    return height, velocity, on_ground`,
+    },
   },
   {
     title: '重力で落とす', topic: '繰り返しと速度', time: '9分',
@@ -390,8 +413,18 @@ const lessons = [
       ['velocity > 0 / velocity < 0', '速度が正なら上向き、負なら下向き。0に近づくと頂点に近い。'],
     ],
     task: 'update() の中で、高さを更新する前に速度から gravity を引く。動かして、速度が正から負に切り替わるのを見よう。',
-    hint: '速度の更新は jump() の中だと押したときだけになる。毎回呼ばれる update() に入れよう。',
-    answer: 'update() で高さを更新する行の前\n    velocity = velocity - gravity',
+    hints: {
+      idea: '初期設定では、跳んだ直後の速度は14。重力で毎回1ずつ減らすと 13 → 12 → … → 0 → -1 になる。速度がマイナスになると、高さに足すたびに下がり始める。',
+      place: 'update() で高さを更新している行のすぐ上に、速度から gravity を引いた結果を velocity に入れる行を足そう。高さに足すのは引き算のあとの速度。jump() の中に書くと、ボタンを押したときにしか速度が変わらないよ。',
+      check: '「自分のコードで動かす」でジャンプし、速度が正から負に切り替わるのを見よう。速度が変わらないときは引き算の場所、速度だけ変わって高さが動かないときはミッション1の足し算を確認しよう。まだ地面を突き抜けてOK。',
+    },
+    answer: {
+      guide: 'jump() はそのまま。update() をこの形にする。',
+      code: `def update(height, velocity, on_ground):
+    velocity = velocity - gravity
+    height = height + velocity
+    return height, velocity, on_ground`,
+    },
   },
   {
     title: '地面で止める', topic: '着地判定', time: '7分',
@@ -401,8 +434,21 @@ const lessons = [
       ['if …:', '条件を満たしたときに行う処理を、さらに半角スペース4つで字下げする。'],
     ],
     task: '高さを更新したあとに、地面に届いたら height と velocity を両方0にする。着地後の数値が0のままか確認しよう。',
-    hint: '速度を引く行と高さを足す行のあと、return より前に条件を書く。',
-    answer: 'update() で高さを更新したあと\n    if height <= 0:\n        height = 0\n        velocity = 0',
+    hints: {
+      idea: 'たとえば今の高さが2で、重力を引いたあとの速度が-6だと、次の高さは-4。地面は高さ0なので、計算結果が0ちょうどでも、マイナスでも着地として扱おう。',
+      place: 'update() で高さを計算したすぐあとに、高さが0以下かを if で調べよう。if の中で height と velocity を両方0にする。if の行は半角スペース4つ、中の2行は8つ。return は if と同じ字下げに戻すと、空中でも結果が返るよ。',
+      check: '一度跳んで、着地後の height と velocity が両方0のままか確かめよう。地面で下向きの速度が出るなら、velocity も if の中で0にしているか確認しよう。',
+    },
+    answer: {
+      guide: 'jump() はそのまま。update() をこの形にする。',
+      code: `def update(height, velocity, on_ground):
+    velocity = velocity - gravity
+    height = height + velocity
+    if height <= 0:
+        height = 0
+        velocity = 0
+    return height, velocity, on_ground`,
+    },
   },
   {
     title: '二段ジャンプを防ぐ', topic: '状態と条件分岐', time: '10分',
@@ -412,8 +458,15 @@ const lessons = [
       ['if on_ground:', '地面にいるときだけ、速度を設定して on_ground を False にする。'],
     ],
     task: 'jump() に条件を加えて、着地したら on_ground を True に戻す。地上・空中・着地後の3通りをテストしよう。',
-    hint: 'jump() の速度設定を if の内側に移す。着地の if の内側には on_ground を元に戻す行を足す。',
-    answer: 'jump() の return の前\n    if on_ground:\n        velocity = jump_power\n        on_ground = False\n\nupdate() の着地する if の内側\n        on_ground = True',
+    hints: {
+      idea: '落ち始めてからもう一度押すと、今のコードでは速度が上向きに戻る。跳んだ直後はまだ画面が更新されず、高さが0のこともある。そこで「もう跳んだか」を on_ground で覚えておこう。',
+      place: 'jump() では、速度を設定する行を if on_ground: の中へ移す。同じ字下げで on_ground を False にしよう。update() では、着地して高さと速度を0にする2行の下で on_ground を True に戻す。両方の return は if の外側に置こう。',
+      check: '地面で押す → 落ち始めたところでもう一度押す → 着地後にもう一度押す。空中なのに上に向き直るなら、jump() の条件と False にする行を確認。着地後に跳べないなら、update() の着地処理で True に戻せているか確認しよう。',
+    },
+    answer: {
+      guide: 'jump() で跳べるかを判断し、update() で着地したことを記録する。先頭の2つの数値は好きな値に調整できる。',
+      code: example,
+    },
   },
 ];
 
@@ -610,10 +663,12 @@ function showLesson(index, focus = false) {
   el('lesson-title').textContent = lesson.title;
   el('lesson-concept').textContent = lesson.concept;
   el('lesson-task').textContent = lesson.task;
-  el('hint-text').textContent = lesson.hint;
-  el('answer-text').textContent = lesson.answer;
-  el('hint').open = false;
-  el('answer').open = false;
+  el('hint-idea').textContent = lesson.hints.idea;
+  el('hint-place-text').textContent = lesson.hints.place;
+  el('hint-check-text').textContent = lesson.hints.check;
+  el('answer-guide').textContent = lesson.answer.guide;
+  el('answer-text').textContent = lesson.answer.code;
+  for (const panel of ['hint', 'hint-place', 'hint-check', 'answer']) el(panel).open = false;
   el('lesson-reading').replaceChildren(...lesson.reading.map(([snippet, explanation]) => {
     const row = document.createElement('div');
     const term = document.createElement('dt');
