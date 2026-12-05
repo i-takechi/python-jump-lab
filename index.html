@@ -110,6 +110,9 @@ textarea:focus-visible{outline-offset:-3px}
 @media(max-width:1000px){.wrap{width:calc(100% - 48px)}.hero{gap:29px}.card{padding:9px 8px;gap:7px}.card .card-index{min-width:32px;height:32px}.desktop{display:none}}
 @media(max-width:770px){.wrap{width:calc(100% - 32px)}.hero{grid-template-columns:1fr;padding-block:34px;gap:25px}.hero h1{font-size:clamp(2.6rem,9vw,4.15rem)}.cabinet{width:100%}.lesson{grid-template-columns:1fr;gap:17px;padding:15px}.cards{grid-template-columns:1fr 1fr;gap:7px}.section-top{padding-top:21px}.format,#shortcut{display:none}.top-inner{min-height:57px}.review dl{grid-template-columns:1fr}.finish,.footer{flex-wrap:wrap}.finish{gap:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+.lesson-2-link{white-space:nowrap;border:1px solid #526f70;background:#1d3536;color:var(--mint);border-radius:8px;padding:4px 10px;font-size:.86rem;font-weight:800}.lesson-2-link:hover{border-color:var(--mint)}
+@media(max-width:500px){.top-right{gap:7px}}
 </style>
 </head>
 <body>
@@ -117,7 +120,7 @@ textarea:focus-visible{outline-offset:-3px}
 <header class="top">
  <div class="wrap top-inner">
   <a class="brand" href="#top" aria-label="JUMP LAB トップへ"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>JUMP<span>LAB</span></a>
-  <div class="top-right"><span class="format">PYTHON WORKSHOP</span><button id="sound" type="button" aria-pressed="false">♪ 音 OFF</button></div>
+  <div class="top-right"><a href="./lesson-2/" class="lesson-2-link">第2回へ</a><span class="format">PYTHON WORKSHOP</span><button id="sound" type="button" aria-pressed="false">♪ 音 OFF</button></div>
  </div>
 </header>
 <main id="top" class="wrap">
